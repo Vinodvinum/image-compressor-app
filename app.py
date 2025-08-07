@@ -34,9 +34,12 @@ def compress_image(img, format, target_size_kb):
     if img.mode in ("RGBA", "P"):
         img = img.convert("RGB")
 
+    # Prefer WebP for better quality at smaller size
+    format = "WEBP"
+
     while quality > 5:
         img_bytes = io.BytesIO()
-        img.save(img_bytes, format='JPEG', quality=quality, optimize=True)
+        img.save(img_bytes, format=format, quality=quality, method=6)  # method=6 for best WebP compression
         size_kb = img_bytes.tell() / 1024
         if size_kb <= target_size_kb:
             break
@@ -49,7 +52,7 @@ def compress_image(img, format, target_size_kb):
             height = int(height * 0.9)
             img = img.resize((width, height), Image.Resampling.LANCZOS)
             img_bytes = io.BytesIO()
-            img.save(img_bytes, format='JPEG', quality=quality, optimize=True)
+            img.save(img_bytes, format=format, quality=quality, method=6)
             size_kb = img_bytes.tell() / 1024
 
     img_bytes.seek(0)
